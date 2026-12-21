@@ -30,7 +30,7 @@ Open **Mod Options** from the title screen or press **Esc** during a level and o
 | Quality | Auto chooses anti-aliasing based on resolution. High requests 2× MSAA and Ultra requests 4×. Restart the game after changing this setting. |
 | Pointer | **F8** cycles through the Windows pointer, the in-game theme and a high-contrast arrow. |
 | Quick send | Drag to a target and release to send. Hold **Alt** to choose how many seedlings to send. |
-| Box selection | Drag from empty space, release, then select a destination. Hold **Shift** or press **B** to start over an asteroid. Right-click or press **Esc** to cancel. |
+| Box selection | Drag from empty space. Green rings mark visible asteroids with your seedlings, regardless of who owns the asteroid. Release and click a destination. Hold **Shift** or press **B** to start over an asteroid. Right-click or press **Esc** to cancel. |
 
 ## Restore or recover
 

@@ -1,7 +1,7 @@
 /* Use the original selection and dispatch sequence from Steam 1.2.1.531. */
 typedef unsigned char *Object;
 typedef struct { Object selector, camera, game; int w, h; } Scene;
-typedef struct { int id, x, y, r, hit; SDL_bool own; } Planet;
+typedef struct { int id, x, y, r, hit; SDL_bool can_send; } Planet;
 enum { IDLE, AMOUNT, TARGET };
 enum { CANCEL_BUTTON = 16, SEND_BUTTON = 17, CONFIRM_BUTTON = 26 };
 enum { NONE, READY, DRAGGING, PICK_TARGET, SELECT_SOURCE, OPEN_SEND, AIM, CONFIRM, FINISH };
@@ -85,7 +85,9 @@ static int planets(const Scene *scene, Planet *list)
         p->r = SDL_max(2, (int)(coord(body, 0x3c) * sy));
         p->hit = (int)(coord(pick, 0xc) * sy);
         counts = field(body, 0xec);
-        p->own = number(body, 0x10) == 1 && counts && number(counts, 4) > 0;
+        /* The Send button checks visibility and team 1's present seedlings, regardless of ownership. */
+        p->can_send = (number(body, 0xc) & number(scene->game, 0x48)) &&
+                      counts && number(counts, 4) > 0;
         ++n;
     }
     return n;
@@ -121,7 +123,7 @@ static void clear_orders(void)
 static int inside_box(const Planet *p)
 {
     POINT a = orders.start, b = orders.end;
-    return p->own && p->x >= SDL_min(a.x,b.x) && p->x <= SDL_max(a.x,b.x) &&
+    return p->x >= SDL_min(a.x,b.x) && p->x <= SDL_max(a.x,b.x) &&
            p->y >= SDL_min(a.y,b.y) && p->y <= SDL_max(a.y,b.y);
 }
 
@@ -131,7 +133,7 @@ static void finish_box(const Scene *scene)
     int i, n = planets(scene, list);
     orders.count = 0;
     for (i=0; i<n; ++i) {
-        if (inside_box(&list[i])) orders.ids[orders.count++] = list[i].id;
+        if (list[i].can_send && inside_box(&list[i])) orders.ids[orders.count++] = list[i].id;
     }
     if (orders.count) orders.phase = PICK_TARGET;
     else clear_orders();
@@ -185,7 +187,7 @@ static void advance_orders(const Scene *scene)
     source = orders.ids[orders.next];
     from = by_id(list, count, source);
     to = by_id(list, count, orders.destination);
-    if (!to || !from || !from->own || source == orders.destination || !scene->game[0x20e]) {
+    if (!to || !from || !from->can_send || source == orders.destination || !scene->game[0x20e]) {
         if (state == TARGET || state == AMOUNT) button(s, CANCEL_BUTTON);
         ++orders.next;
         orders.phase = SELECT_SOURCE;

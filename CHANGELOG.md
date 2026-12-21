@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 · 2026-12-22
+
+- Box selection now highlights visible asteroids with your seedlings, regardless of who owns the asteroid. Dispatch skips asteroids that have emptied or gone out of sight.
+
 ## 0.1.0 · 2026-12-22
 
 - Start in Simplified Chinese on Chinese Windows installations and English elsewhere. Remember the language selected in Mod Options.

@@ -10,6 +10,8 @@ The installer includes the Chinese glyphs and uses Segoe UI for English. Allow 3
 
 Open Mod Options above Quit in the main menu or press Esc during a level. Text switches immediately. The OK and All buttons update the next time a level loads.
 
+Drag from empty space to select visible asteroids with your seedlings, regardless of who owns the asteroid. Release and click a destination to send them. Right-click or press Esc to cancel.
+
 Keep EufloriaHD.Patch.backup and EufloriaHD.Patch.txt. Close the game and choose Restore to return to the original files. If installation was interrupted, select Recover files first. The installer language is independent of the in-game language.
 
 《真菌世界 HD》简体中文高清补丁 v{version}
@@ -38,7 +40,7 @@ Mod 选项
 
 快速派遣默认开启。从己方星球拖到目标后松开左键，或点击派遣箭头再选目标，幼苗就会出发。按住 Alt 可调节数量。
 
-框选小行星默认开启。在可派遣的关卡里，从地图空白处按住鼠标左键拖框，框内有幼苗的己方星球会亮起绿圈。松开后单击目标星球，所选星球依次派遣。按住 Shift 或先按 B 可以从星球上开始拖框。右键或 Esc 取消框选。平时按住右键拖动地图。
+框选小行星默认开启。在可派遣的关卡里，从地图空白处按住鼠标左键拖框，绿圈会标出视野内有己方幼苗可派遣的星球，不限星球归属。松开后单击目标星球，所选星球依次派遣。按住 Shift 或先按 B 可以从星球上开始拖框。右键或 Esc 取消框选。平时按住右键拖动地图。
 
 文件和备份
 

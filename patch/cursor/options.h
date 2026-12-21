@@ -574,7 +574,7 @@ static void paint_selection(const Scene *scene)
     n = planets(scene,list);
     for (i=orders.next; i<(dragging ? n : orders.count); ++i) {
         Planet *p = dragging ? &list[i] : by_id(list, n, orders.ids[i]);
-        if (!p || !p->own || (dragging && !inside_box(p))) continue;
+        if (!p || !p->can_send || (dragging && !inside_box(p))) continue;
         glColor4ub(0,165,116,255);
         glBegin(GL_TRIANGLE_STRIP);
         for (j=0; j<=96; ++j) {
