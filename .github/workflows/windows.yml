@@ -46,7 +46,7 @@ jobs:
           }
           tar -xf $zip -C $env:RUNNER_TEMP
           if ($LASTEXITCODE) { throw 'Compiler extraction failed' }
-          "$env:RUNNER_TEMP\$tool\bin" >> $env:GITHUB_PATH
+          "$env:RUNNER_TEMP\\$tool\\bin" >> $env:GITHUB_PATH
       - name: Build and test the offline installer
         shell: pwsh
         run: |
@@ -78,8 +78,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          flags=()
-          if [[ "$GITHUB_REF_NAME" == v0.* ]]; then flags+=(--prerelease); fi
-          gh release create "${flags[@]}" "$GITHUB_REF_NAME" "release/EufloriaHD-Patch-${GITHUB_REF_NAME#v}.zip" \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Eufloria HD Patch $GITHUB_REF_NAME" \
-            --notes-file release/release-notes.md
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "release/EufloriaHD-Patch-${GITHUB_REF_NAME#v}.zip" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            flags=()
+            if [[ "$GITHUB_REF_NAME" == v0.* ]]; then flags+=(--prerelease); fi
+            gh release create "${flags[@]}" "$GITHUB_REF_NAME" "release/EufloriaHD-Patch-${GITHUB_REF_NAME#v}.zip" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Eufloria HD Patch $GITHUB_REF_NAME" --notes-file release/release-notes.md
+          fi
