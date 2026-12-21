@@ -1,4 +1,4 @@
-"""Prepare the drawing changes for Steam 1.2.1.531."""
+"""Prepare the game and interface changes for Steam 1.2.1.531."""
 
 import struct
 
@@ -9,6 +9,12 @@ def changes():
     def replace(offset, before, after):
         old, new = bytes.fromhex(before), bytes.fromhex(after)
         entries.append((offset, old, new))
+
+    # OnButton(22) can reopen a terraform tree whose root is outside the camera.
+    # Register it once before SetCurrentlySelected, then reuse the normal panel entry.
+    replace(0x52C65,
+            "8bce e8843c0000 c6868100000001 b001 e9e6f9ffff",
+            "80781800 7506 91 e8bfad0600 8bce e8783c0000 eb3e")
 
     # Only the title screen passes eight items to RenderMenu.
     # Keep the pause menu centered with eight buttons and seven gaps.
