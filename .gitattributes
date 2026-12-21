@@ -1,0 +1,2 @@
+# Embedded verbatim in both Windows binaries.
+patch/NotoSansSC-OFL.txt text eol=lf

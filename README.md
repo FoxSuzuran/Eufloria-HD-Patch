@@ -1,8 +1,8 @@
 # Eufloria HD Patch
 
-[简体中文](README.zh-CN.md) · [Download builds](https://github.com/FoxSuzuran/Eufloria-HD-Patch/releases) · [Changelog](CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [Download the patch](https://github.com/FoxSuzuran/Eufloria-HD-Patch/releases) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/FoxSuzuran/Eufloria-HD-Patch/issues/new?template=bug-en.yml)
 
-A fan-made patch for the Windows Steam edition of **Eufloria HD**. It brings sharper text and artwork to 1440p and 4K displays, adds Simplified Chinese, and lets you send seedlings from several asteroids at once.
+This fan-made patch for **Eufloria HD** on Steam sharpens text, seedlings, and asteroids at 2K (1440p) and 4K while preserving the game's soft glow and animations. Switch between English and Simplified Chinese in-game, or drag a box around multiple asteroids to send seedlings from all of them at once.
 
 | Offline installer | Mod Options at 4K |
 | --- | --- |
@@ -10,14 +10,14 @@ A fan-made patch for the Windows Steam edition of **Eufloria HD**. It brings sha
 
 ## Install or update
 
-You need **Windows 10 or 11 x64** and the **Steam 1.2.1.531** build of `EufloriaHD.exe`. Allow 384 MiB of free space in a writable game folder. The patch uses an 8192-pixel-wide texture, Segoe UI, and either Noto Sans SC or Microsoft YaHei. If Chinese fonts are missing, install the Simplified Chinese supplemental fonts in Windows.
+For **Steam version 1.2.1.531** on Windows.
 
 1. Close the game. If you use another translation or graphics mod, restore the original game files first.
 2. Download `EufloriaHD-Patch-<version>.zip` from **Releases**, extract it, and open `EufloriaHD-Patch.exe`.
 3. Confirm the folder containing `EufloriaHD.exe`. Select **Install patch** or **Update patch**. The installer processes artwork locally and shows progress. You can cancel while it generates files.
-4. Select **Launch game**. To play in English, open **Mod 选项** just above Quit and switch **语言** to **English**. The installer and game have independent language settings.
+4. Select **Launch game**. The game starts in Simplified Chinese if your Windows display language is Chinese, and in English otherwise. Choose **Mod Options → Language** (**Mod 选项 → 语言**) to save a different preference. The installer has its own language setting.
 
-The first install generates a complete set of assets. Later updates reuse unchanged groups. Choose **… → Full rebuild** to regenerate everything. The installer works offline.
+The installer includes the Chinese characters used by the patch and generates all artwork offline. Updates reuse unchanged assets. Choose **… → Full rebuild** to regenerate everything.
 
 ## In the game
 
@@ -25,7 +25,7 @@ Open **Mod Options** from the title screen or press **Esc** during a level and o
 
 | Setting | How it works |
 | --- | --- |
-| Language | Switch between English and Simplified Chinese immediately. The translation covers 588 entries, including 25 story levels and 8 skirmishes. |
+| Language | Text switches immediately. The **OK** and **All** buttons update the next time a level loads. The translation covers 588 entries, including 25 story levels and 8 skirmishes. |
 | Display mode and resolution | Choose a window size or use borderless fullscreen at the desktop resolution. For 4K fullscreen, set the desktop to 3840 × 2160. |
 | Quality | Auto chooses anti-aliasing based on resolution. High requests 2× MSAA and Ultra requests 4×. Restart the game after changing this setting. |
 | Pointer | **F8** cycles through the Windows pointer, the in-game theme and a high-contrast arrow. |
@@ -49,7 +49,7 @@ py -3.12 -m venv .work/pack-env
 ./.work/pack-env/Scripts/python.exe patch/test_release.py --smoke
 ```
 
-The first build fetches pinned SDL, FreeType, ncnn and Real-ESRGAN inputs into `.work`. Python and Pillow prepare the translation, original interface graphics and build resources. The player runs a native 64-bit executable with an embedded 32-bit SDL component. The ZIP and EXE appear in `release`.
+The first build downloads pinned versions of SDL, FreeType, ncnn, Real-ESRGAN and Noto Sans SC into `.work`. Python, Pillow and fontTools prepare the translation, graphics and font subsets. The player runs a native 64-bit executable with an embedded 32-bit SDL component. The ZIP and EXE appear in `release`.
 
 Run `patch/test_release.py` without `--smoke` to test a full install, incremental updates and restoration in a temporary folder. This test needs a supported Steam installation or its original backup. Edit [the translation table](patch/zh-CN.tsv) using the [translation notes](patch/翻译说明.md).
 
@@ -62,6 +62,10 @@ $job.ExitCode
 
 ## Releases and licensing
 
-Update `VERSION` and the first entry in [CHANGELOG.md](CHANGELOG.md) together. Pushes, pull requests and manual runs build and test a Windows package. Tags matching `VERSION` publish the ZIP and release notes. Development tags such as `v0.1.0` are marked as pre-releases by [GitHub Actions](.github/workflows/windows.yml).
+- Update `VERSION` and the top entry in [CHANGELOG.md](CHANGELOG.md) together.
 
-Original patch code is licensed under [MIT](LICENSE). Eufloria HD and its assets belong to their respective owners. The installer builds game-specific assets from the player's copy. The release includes third-party notices for SDL, FreeType, ncnn, Real-ESRGAN and the LLVM-MinGW runtime.
+- [GitHub Actions](.github/workflows/windows.yml) builds and tests the installer on pushes, pull requests, and manual runs. Pushing a tag that matches `VERSION` automatically publishes the ZIP and release notes.
+
+- The original patch code is licensed under [MIT](LICENSE). Eufloria HD and its assets belong to their respective owners.
+
+- The installer generates high-resolution assets from your local game files. The release includes license notices for SDL, FreeType, ncnn, Real-ESRGAN, the LLVM-MinGW runtime and [Noto Sans SC](patch/NotoSansSC-OFL.txt).

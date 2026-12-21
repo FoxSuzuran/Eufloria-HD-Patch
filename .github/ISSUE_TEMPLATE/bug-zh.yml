@@ -1,0 +1,39 @@
+name: 问题反馈
+description: 反馈安装、画面、翻译或操作问题。
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 补丁版本
+      description: 版本号在安装器标题旁边。
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 遇到了什么问题？
+      description: 请说明预期效果和实际情况。如果有报错，请附上报错原文。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎样能重现这个问题？
+      description: 请写明所在关卡或菜单、操作步骤，以及出现的频率。
+  - type: input
+    id: system
+    attributes:
+      label: Windows 版本和显示语言
+      placeholder: Windows 11，简体中文
+  - type: input
+    id: display
+    attributes:
+      label: 分辨率、显示模式和系统缩放
+      placeholder: 2560 × 1440，无边框全屏，125%
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图或视频
+      description: 可以把文件拖到这里。请遮住 Windows 用户名等个人信息。

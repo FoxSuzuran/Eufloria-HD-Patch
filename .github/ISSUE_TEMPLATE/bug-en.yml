@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a problem with the installer, graphics, translation or controls.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Patch version
+      description: Look for the version beside the title in the installer.
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe what you expected and what you saw. Include any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include the level or menu, your actions and how often it happens.
+  - type: input
+    id: system
+    attributes:
+      label: Windows version and display language
+      placeholder: Windows 11, English
+  - type: input
+    id: display
+    attributes:
+      label: Resolution, display mode and scaling
+      placeholder: 2560 × 1440, borderless, 125%
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or video
+      description: Drag files here. Hide personal details such as your Windows username.
