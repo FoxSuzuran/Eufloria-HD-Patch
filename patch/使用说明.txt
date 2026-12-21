@@ -1,0 +1,55 @@
+Eufloria HD Patch v{version} · Windows 10 / 11 x64 · Steam 1.2.1.531
+
+Quick start
+
+1. Close Eufloria HD. Run EufloriaHD-Patch.exe and choose English in the upper right if needed.
+2. Confirm the folder containing EufloriaHD.exe. Select Install patch or Update patch.
+3. Choose Launch game. Open Mod 选项 just above Quit, then switch 语言 to English.
+
+The installer uses your original game files, Segoe UI and either Noto Sans SC or Microsoft YaHei. Install the Windows Simplified Chinese supplementary fonts if needed. Allow 384 MiB of free space. The first install processes artwork offline. Subsequent updates reuse unchanged assets. Choose … → Full rebuild to regenerate everything.
+
+Keep EufloriaHD.Patch.backup and EufloriaHD.Patch.txt. Close the game and choose Restore to return to the original files. If installation was interrupted, select Recover files first. The installer language is independent of the in-game language.
+
+《真菌世界 HD》简体中文高清补丁 v{version}
+
+安装和升级
+
+1. 退出游戏，运行 EufloriaHD-Patch.exe。右上角可切换安装器语言。
+2. 确认目录里有 EufloriaHD.exe，点击“安装补丁”或“更新补丁”。
+3. 完成后点击“启动游戏”。语言、分辨率和画质在游戏内的“Mod 选项”中设置。
+
+请预留 384 MiB 可用空间。首次安装会在本机用 CPU 处理高清插图，生成期间可取消。后续安装自动复用未变化的资源，选择“…”中的“完整重建”可重新生成全部资源。若安装意外中断，再次打开安装器，选择“恢复中断的操作”。
+
+Mod 选项
+
+主菜单和暂停菜单中，浅青色的“Mod 选项”都在“退出”正上方。关卡中按 Esc 打开暂停菜单。点击选项两侧的箭头调整，或用上下键选行、左右键切换，按 Esc 返回上一级。
+
+第一行可即时切换简体中文和 English。切换回中文时，打开 Mod Options，点击 Language。游戏会记住你的选择。
+
+显示模式可选窗口化和无边框全屏。全屏跟随桌面分辨率。桌面为 2560×1440 时，游戏全屏也使用 2560×1440。桌面为 3840×2160 时，全屏使用 3840×2160。
+
+分辨率可在本机支持的常用窗口尺寸和桌面分辨率之间切换。切到桌面分辨率时进入无边框全屏。窗口尺寸和全屏状态由游戏保存。
+
+画质控制多重采样抗锯齿，重启游戏后生效。“高”优先使用 2 倍，“极高”优先使用 4 倍。“自动”根据游戏启动时的像素数选择，2560×1440 及以下优先使用 4 倍，更高分辨率优先使用 2 倍。所有档位都使用同一套高清资源。
+
+鼠标指针默认跟随 Windows。按 F8 可循环切换系统指针、游戏内主题和黑白箭头。
+
+快速派遣默认开启。从己方星球拖到目标后松开左键，或点击派遣箭头再选目标，幼苗就会出发。按住 Alt 可调节数量。
+
+框选小行星默认开启。在可派遣的关卡里，从地图空白处按住鼠标左键拖框，框内有幼苗的己方星球会亮起绿圈。松开后单击目标星球，所选星球依次派遣。按住 Shift 或先按 B 可以从星球上开始拖框。右键或 Esc 取消框选。平时按住右键拖动地图。
+
+文件和备份
+
+首次安装会在游戏目录创建 EufloriaHD.Patch.backup。请保留这个文件夹和 EufloriaHD.Patch.txt。语言、画质、指针和操作设置保存在 EufloriaHD.Patch.ini。若已安装别的汉化或画面补丁，请先用原补丁的卸载方法恢复 Steam 原版。补丁需要可写的游戏目录、支持 8192 像素宽纹理的显卡，以及 Windows 的 Noto Sans SC 或微软雅黑和 Segoe UI 字体。
+
+还原
+
+关闭游戏，运行本版安装器，选择“还原原版”。安装器会恢复原版文件，移除补丁生成的英文教程图，保留备份和 Mod 选项。
+
+若提示文件被其他程序修改，请先备份自己的改动。原版备份完好时，可在退出游戏后把备份内的 EufloriaHD.exe、SDL2.dll 和 res 按原路径复制回游戏目录。备份损坏时，可在 Steam 的游戏属性中验证游戏文件完整性，提前另存其他模组。
+
+内容范围
+
+覆盖游戏语言表中的剧情、任务、遭遇战、帮助、遗物、成就和界面。保留游戏标题、随机星名和制作人员姓名。安装时从系统字体轮廓生成高清字形，沿用原版的边缘柔光、淡入淡出和按钮动画。教程插画、遗物插画和片尾图用 Real-ESRGAN 与 ncnn 处理，再与原画混合。教程中的中文按目标分辨率直接排印，标题和标志沿用原始字形。
+
+幼苗的身体和翅膀收窄了透明过渡。星球表面的纹理更细密，保留大气和光晕。游戏目录中的 SDL2.dll 由 SDL 2.0.12 源码修改编译，负责 Mod 菜单、光标、派遣和抗锯齿设置。
