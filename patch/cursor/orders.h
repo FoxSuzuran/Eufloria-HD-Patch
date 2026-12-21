@@ -1,16 +1,16 @@
 /* Use the original selection and dispatch sequence from Steam 1.2.1.531. */
 typedef unsigned char *Object;
 typedef struct { Object selector, camera, game; int w, h; } Scene;
-typedef struct { int id, x, y, r, hit; SDL_bool can_send; } Planet;
-enum { IDLE, AMOUNT, TARGET };
-enum { CANCEL_BUTTON = 16, SEND_BUTTON = 17, CONFIRM_BUTTON = 26 };
-enum { NONE, READY, DRAGGING, PICK_TARGET, SELECT_SOURCE, OPEN_SEND, AIM, CONFIRM, FINISH };
+typedef struct { int id, x, y, r, hit; SDL_bool can_send; Object pick; } Planet;
+enum { IDLE, AMOUNT };
+enum { CANCEL_BUTTON = 16, CONFIRM_BUTTON = 26 };
+enum { NONE, READY, DRAGGING, PICK_TARGET, DISPATCH };
 
 static Object image_base;
 static int quick_send = 1, box_select = 1;
 static struct {
-    int phase, ids[256], count, next, destination;
-    int armed, quick, grace, plain;
+    int phase, ids[256], count, destination;
+    int armed, quick, plain;
     POINT start, end;
     HWND capture;
     Object game;
@@ -25,7 +25,9 @@ static void Eufloria_InitOrders(void)
     if (pe->FileHeader.TimeDateStamp == 0x5ef6df8c &&
         pe->OptionalHeader.SizeOfImage == 0x2d3000 &&
         pe->OptionalHeader.AddressOfEntryPoint == 0x1038aa &&
-        !SDL_memcmp(base + 0x773c0, "\x55\x8b\xec\xa1", 4) &&
+        !SDL_memcmp(base + 0x5c4b5, "\x56\x8b\xf1\x8b\x40\x24", 6) &&
+        !SDL_memcmp(base + 0x574f0, "\x55\x8b\xec\x56\x8b\xf1", 6) &&
+        !SDL_memcmp(base + 0x58ca0, "\x53\x56\x57\x8b\xf9", 5) &&
         !SDL_memcmp(base + 0x53210, "\x55\x8b\xec\x6a\xff", 5)) {
         image_base = base;
     }
@@ -66,6 +68,12 @@ static int planet_id(Object selectable)
     return field(body, 0) == image_base + 0x10eea0 ? number(body, 0x50) : -1;
 }
 
+static int can_box_select(const Scene *scene)
+{
+    /* The tutorial unlocks button and drag orders separately. */
+    return box_select && scene->game[0x20e] && scene->game[0x210];
+}
+
 /* Project selectable objects through the same camera rectangle as the game. */
 static int planets(const Scene *scene, Planet *list)
 {
@@ -79,6 +87,7 @@ static int planets(const Scene *scene, Planet *list)
         Planet *p = &list[n];
         p->id = planet_id(pick);
         if (p->id < 0 || !body[0x21]) continue;
+        p->pick = pick;
         p->x = (int)((coord(pick, 4) - coord(camera, 0x6c)) * sx + 0.5f);
         p->y = (int)((coord(pick, 8) - coord(camera, 0x70)) * sy + 0.5f);
         /* Outline the surface. The hit area also includes nearby seedlings. */
@@ -104,12 +113,6 @@ static void button(Object selector, int id)
 {
     typedef unsigned char (__thiscall *OnButton)(Object, unsigned, int);
     ((OnButton)field(field(selector, 0), 0x24))(selector, id, 0);
-}
-
-static void choose_target(Object selector, const Planet *target)
-{
-    typedef unsigned char (__thiscall *OnTouch)(Object, int, float, float, float);
-    ((OnTouch)field(field(selector, 0), 0x20))(selector, 7, (float)target->x, (float)target->y, 1.0f);
 }
 
 static void clear_orders(void)
@@ -154,73 +157,54 @@ static void pick_target(const Scene *scene, int x, int y)
     }
     if (nearest < 0) { clear_orders(); return; }
     orders.destination = list[nearest].id;
-    orders.phase = SELECT_SOURCE;
-    orders.next = 0;
+    orders.phase = DISPATCH;
 }
 
-/* Let the game process each step for one frame, then recheck the target. */
+/* Run the game's complete line gesture between draws, including its route and unit checks. */
+static void dispatch_box(const Scene *scene)
+{
+    typedef unsigned char (__thiscall *StateTouchGestureLine)(Object);
+    typedef void (__thiscall *SetCurrentlySelected)(Object, Object);
+    typedef void (__thiscall *DropToSelectAsteroidMode)(Object);
+    Object s = scene->selector, selected = field(s, 0xe0);
+    Object info = field(scene->game, 0x38), history[2];
+    Planet list[256], *from, *to;
+    int i, n, dispatched = 0;
+    if (!can_box_select(scene) || number(s, 0xdc) != IDLE || s[0x60] || !info) return;
+    n = planets(scene, list);
+    to = by_id(list, n, orders.destination);
+    if (!to) return;
+    /* The info panel fades between its current and previous asteroids. */
+    SDL_memcpy(history, info + 0xc, sizeof(history));
+    for (i = 0; i < orders.count; ++i) {
+        from = by_id(list, n, orders.ids[i]);
+        if (!from || !from->can_send || from == to) continue;
+        *(Object *)(s + 0x64) = from->pick;
+        *(Object *)(s + 0x68) = to->pick;
+        s[0x61] = 1;  /* Completed gesture. */
+        s[0x7e4] = 1; /* Send all. */
+        ((StateTouchGestureLine)(image_base + 0x5c4b0))(s);
+        dispatched = 1;
+    }
+    if (dispatched) {
+        ((SetCurrentlySelected)(image_base + 0x574f0))(s, selected);
+        ((DropToSelectAsteroidMode)(image_base + 0x58ca0))(s);
+        SDL_memcpy(info + 0xc, history, sizeof(history));
+    }
+}
+
 static void advance_orders(const Scene *scene)
 {
-    typedef void (__cdecl *SelectAsteroid)(int);
     Object s = scene->selector;
-    int state = number(s, 0xdc), source, count;
-    Planet list[256], *from, *to;
     if (orders.game != scene->game) { clear_orders(); return; }
-    if (orders.phase == NONE) {
-        if (orders.quick && quick_send && state == AMOUNT &&
-            s[0x7c4] && s[0x7d5] && planet_id(field(s, 0xe0)) >= 0 &&
-            planet_id(field(s, 0xe4)) >= 0) {
+    if (orders.phase == DISPATCH) {
+        dispatch_box(scene);
+        clear_orders();
+    } else if (orders.quick) {
+        if (quick_send && number(s, 0xdc) == AMOUNT && s[0x7c4] && s[0x7d5] &&
+            planet_id(field(s, 0xe0)) >= 0 && planet_id(field(s, 0xe4)) >= 0) {
             button(s, CONFIRM_BUTTON);
             orders.quick = 0;
-        }
-        if (orders.quick) --orders.quick;
-        return;
-    }
-    if (orders.phase < SELECT_SOURCE) return;
-    if (orders.phase == FINISH) {
-        if (state == AMOUNT && orders.grace++ < 4) return;
-        if (state != IDLE) { clear_orders(); return; }
-        orders.phase = SELECT_SOURCE;
-    }
-    if (orders.next >= orders.count) { clear_orders(); return; }
-    count = planets(scene, list);
-    source = orders.ids[orders.next];
-    from = by_id(list, count, source);
-    to = by_id(list, count, orders.destination);
-    if (!to || !from || !from->can_send || source == orders.destination || !scene->game[0x20e]) {
-        if (state == TARGET || state == AMOUNT) button(s, CANCEL_BUTTON);
-        ++orders.next;
-        orders.phase = SELECT_SOURCE;
-        return;
-    }
-    switch (orders.phase) {
-    case SELECT_SOURCE:
-        if (state != IDLE) { clear_orders(); break; }
-        ((SelectAsteroid)(image_base + 0x773c0))(source);
-        orders.phase = OPEN_SEND;
-        break;
-    case OPEN_SEND:
-        if (state != IDLE || planet_id(field(s, 0xe0)) != source || !s[0x7d5]) {
-            ++orders.next;
-            orders.phase = SELECT_SOURCE;
-            break;
-        }
-        button(s, SEND_BUTTON);
-        orders.phase = AIM;
-        break;
-    case AIM:
-        if (state != TARGET || planet_id(field(s, 0xe0)) != source) { clear_orders(); break; }
-        choose_target(s, to);
-        orders.phase = CONFIRM;
-        break;
-    case CONFIRM:
-        if (state == AMOUNT && s[0x7c4] && s[0x7d5] &&
-            planet_id(field(s, 0xe0)) == source && planet_id(field(s, 0xe4)) == to->id)
-            button(s, CONFIRM_BUTTON);
-        else if (state == TARGET || state == AMOUNT) button(s, CANCEL_BUTTON);
-        ++orders.next;
-        orders.grace = 0;
-        orders.phase = FINISH;
-        break;
+        } else --orders.quick;
     }
 }

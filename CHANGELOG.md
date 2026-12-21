@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 · 2026-12-22
+
+- Box dispatch now issues all orders in one frame. The destination pulses once, and your current selection stays in place.
+
 ## 0.1.1 · 2026-12-22
 
 - Box selection now highlights visible asteroids with your seedlings, regardless of who owns the asteroid. Dispatch skips asteroids that have emptied or gone out of sight.

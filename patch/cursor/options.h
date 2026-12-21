@@ -308,7 +308,7 @@ int Eufloria_Input(SDL_Window *window, HWND hwnd, UINT msg, WPARAM key, LPARAM p
         if (key == VK_F8) { toggle_option(CURSOR_STYLE,NEXT_SIZE); return 1; }
         if (menu_key(current_menu(window), key)) return 1;
         if (key == VK_ESCAPE && orders.phase) { clear_orders(); return 1; }
-        if (key == 'B' && box_select && get_scene(&scene,window) && scene.game[0x20e]) {
+        if (key == 'B' && get_scene(&scene,window) && can_box_select(&scene)) {
             int enabled = !orders.phase;
             clear_orders();
             if (enabled) { orders.phase = READY; orders.game = scene.game; }
@@ -360,7 +360,7 @@ int Eufloria_Input(SDL_Window *window, HWND hwnd, UINT msg, WPARAM key, LPARAM p
         }
         forced = orders.phase == READY || (key & MK_SHIFT);
         clear_orders();
-        if (box_select && scene.game[0x20e] && !(key & MK_RBUTTON) &&
+        if (can_box_select(&scene) && !(key & MK_RBUTTON) &&
             (forced || (number(scene.selector,0xdc) == IDLE && empty_space(&scene,x,y)))) {
             if (number(scene.selector,0xdc) != IDLE) button(scene.selector, CANCEL_BUTTON);
             orders.game = scene.game;
@@ -572,7 +572,7 @@ static void paint_selection(const Scene *scene)
     }
     if (!orders.count && !dragging) return;
     n = planets(scene,list);
-    for (i=orders.next; i<(dragging ? n : orders.count); ++i) {
+    for (i=0; i<(dragging ? n : orders.count); ++i) {
         Planet *p = dragging ? &list[i] : by_id(list, n, orders.ids[i]);
         if (!p || !p->can_send || (dragging && !inside_box(p))) continue;
         glColor4ub(0,165,116,255);
