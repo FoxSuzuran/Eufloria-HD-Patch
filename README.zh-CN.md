@@ -4,6 +4,8 @@
 
 适用于 Steam 版 **Eufloria HD**。在 2K 和 4K 下优化文字、幼苗与星球，保留原版的柔光和动画。游戏里可以随时切换中英文，框选多颗小行星，一次派出幼苗。
 
+**补丁仍在测试中。** 欢迎[提交 Issue](https://github.com/FoxSuzuran/Eufloria-HD-Patch/issues/new/choose) 反馈问题或提出建议，也欢迎通过 [PR](https://github.com/FoxSuzuran/Eufloria-HD-Patch/pulls) 修复 Bug、润色译文或完善文档。
+
 | 离线安装器 | 4K 下的 Mod 选项 |
 | --- | --- |
 | ![中文安装器和示例 Steam 目录](docs/images/installer-zh.png) | ![3840 × 2160 下的中文 Mod 选项](docs/images/panel-zh.webp) |
@@ -71,3 +73,7 @@ $job.ExitCode
 - 补丁原创代码使用 [MIT 许可证](LICENSE)。游戏及其素材的权利归原权利人所有。
 
 - 安装器从玩家本机的游戏文件生成高清资源。发布包附带 SDL、FreeType、ncnn、Real-ESRGAN、LLVM-MinGW 运行库和 [Noto Sans SC](patch/NotoSansSC-OFL.txt) 的许可说明。
+
+## AI 说明
+
+GPT 6.3 Astra 参与了补丁代码的编写与调试、游戏汉化和文档撰写。

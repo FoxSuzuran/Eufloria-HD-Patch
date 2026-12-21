@@ -1,8 +1,12 @@
 # Eufloria HD Patch
 
-[简体中文](README.zh-CN.md) · [Download the patch](https://github.com/FoxSuzuran/Eufloria-HD-Patch/releases) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/FoxSuzuran/Eufloria-HD-Patch/issues/new?template=bug-en.yml)
+Language [[English](README.md) · [简体中文](README.zh-CN.md)]
+
+[Download the patch](https://github.com/FoxSuzuran/Eufloria-HD-Patch/releases) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/FoxSuzuran/Eufloria-HD-Patch/issues/new?template=bug-en.yml)
 
 This fan-made patch for **Eufloria HD** on Steam sharpens text, seedlings, and asteroids at 2K (1440p) and 4K while preserving the game's soft glow and animations. Switch between English and Simplified Chinese in-game, or drag a box around multiple asteroids to send seedlings from all of them at once.
+
+**This patch is still in testing.** Please [open an issue](https://github.com/FoxSuzuran/Eufloria-HD-Patch/issues/new/choose) if you find a bug or have a suggestion. [Pull requests](https://github.com/FoxSuzuran/Eufloria-HD-Patch/pulls) are welcome, including fixes to the translation and documentation.
 
 | Offline installer | Mod Options at 4K |
 | --- | --- |
@@ -69,3 +73,7 @@ $job.ExitCode
 - The original patch code is licensed under [MIT](LICENSE). Eufloria HD and its assets belong to their respective owners.
 
 - The installer generates high-resolution assets from your local game files. The release includes license notices for SDL, FreeType, ncnn, Real-ESRGAN, the LLVM-MinGW runtime and [Noto Sans SC](patch/NotoSansSC-OFL.txt).
+
+## AI involvement
+
+GPT 6.3 Astra helped write and debug the patch, translate the game into Simplified Chinese, and draft the documentation.
