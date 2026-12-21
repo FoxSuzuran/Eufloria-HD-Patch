@@ -22,14 +22,23 @@ constexpr Box bounds[]={{43,156,362,24},{445,18,83,30},{426,147,102,42},
 
 struct Canvas {
     ComPtr<ID2D1Factory> factory;
-    ComPtr<IDWriteFactory> type;
+    ComPtr<IDWriteFactory2> type;
+    ComPtr<IDWriteRenderingParams2> textParams;
     ComPtr<IDWriteInMemoryFontFileLoader> loader;
     ComPtr<IDWriteFontCollection1> chinese;
     ComPtr<ID2D1DCRenderTarget> dc;
     ComPtr<ID2D1SolidColorBrush> brush;
     void init() {
         check(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED,factory.GetAddressOf()));
-        check(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,__uuidof(IDWriteFactory),reinterpret_cast<IUnknown**>(type.GetAddressOf())));
+        check(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,__uuidof(IDWriteFactory2),reinterpret_cast<IUnknown**>(type.GetAddressOf())));
+        check(type->CreateCustomRenderingParams(1.8f,1.f,1.3f,0.f,DWRITE_PIXEL_GEOMETRY_FLAT,
+            DWRITE_RENDERING_MODE_NATURAL_SYMMETRIC,DWRITE_GRID_FIT_MODE_ENABLED,&textParams));
+        ComPtr<IDWriteFontCollection> system;
+        UINT32 index;
+        BOOL available;
+        check(type->GetSystemFontCollection(&system));
+        check(system->FindFamilyName(L"Microsoft YaHei UI",&index,&available));
+        if(available) return;
         ComPtr<IDWriteFactory5> fonts;
         if(FAILED(type.As(&fonts))) return;
         ComPtr<IDWriteFontSetBuilder1> builder;
@@ -53,6 +62,8 @@ struct Canvas {
             auto props=RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT,
                 PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM,D2D1_ALPHA_MODE_IGNORE));
             check(factory->CreateDCRenderTarget(&props,&dc));
+            dc->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+            dc->SetTextRenderingParams(textParams.Get());
             check(dc->CreateSolidColorBrush(ColorF(0),&brush));
         }
         check(dc->BindDC(h,&rect));
@@ -78,8 +89,9 @@ struct Canvas {
         ComPtr<IDWriteTextFormat> format;
         bool zh=std::any_of(s.begin(),s.end(),[](wchar_t c){return c>=0x3400 && c<=0x9fff;});
         auto face=zh?(chinese?L"Eufloria SC":L"Microsoft YaHei UI"):L"Segoe UI";
+        auto weight=bold?DWRITE_FONT_WEIGHT_SEMI_BOLD:DWRITE_FONT_WEIGHT_NORMAL;
         check(type->CreateTextFormat(face,zh?chinese.Get():nullptr,
-            bold?DWRITE_FONT_WEIGHT_SEMI_BOLD:DWRITE_FONT_WEIGHT_NORMAL,DWRITE_FONT_STYLE_NORMAL,DWRITE_FONT_STRETCH_NORMAL,
+            weight,DWRITE_FONT_STYLE_NORMAL,DWRITE_FONT_STRETCH_NORMAL,
             px,english?L"en-US":L"zh-CN",&format));
         format->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
         if(center) format->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -153,7 +165,7 @@ struct Window {
         AdjustWindowRectExForDpi(&r,GetWindowLongW(hwnd,GWL_STYLE),FALSE,0,dpi);
         SetWindowPos(hwnd,nullptr,0,0,r.right-r.left,r.bottom-r.top,SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE);
         if(font) DeleteObject(font);
-        font=CreateFontW(-px(14),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
+        font=CreateFontW(-px(16),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
         SendMessageW(edit,WM_SETFONT,WPARAM(font),TRUE);
         for(int i=0;i<Primary;i++) {
             auto [x,y,w,h]=bounds[i];
@@ -200,12 +212,12 @@ struct Window {
         RECT area; GetClientRect(hwnd,&area);
         render.begin(h,area,dpi,paper);
         render.header();
-        render.text(tr(L"游戏安装目录",L"Game folder"),32,112,300,26,14,ink,true);
+        render.text(tr(L"游戏安装目录",L"Game folder"),32,112,300,26,english?16:17,ink);
         render.rect(32,147,383,42,7,0xFFFFFF);
         render.rect(32.5f,147.5f,382,41,7,GetFocus()==edit?teal:0xC9DADE,true);
         if(busy) {
-            render.text(detail,32,191,440,30,14,muted);
-            render.text(to_wstring(percent)+L"%",476,191,52,30,14,teal,true,true);
+            render.text(detail,32,191,440,30,15,muted);
+            render.text(to_wstring(percent)+L"%",476,191,52,30,15,teal,false,true);
             render.rect(32,222,496,4,2,0xDAE7E9);
             render.rect(32,222,4.96f*percent,4,2,teal);
         } else {
@@ -218,7 +230,7 @@ struct Window {
             }
             int accent=error?0xA34038:state.supported && !state.interrupted?teal:0xA46436;
             render.circle(38,215,4,accent);
-            render.text(s,51,192,478,46,14,accent);
+            render.text(s,51,192,478,46,16,accent);
         }
         render.end();
     }
@@ -237,7 +249,8 @@ struct Window {
             for(int dx:{-7,0,7}) render.circle(w/2+dx,h/2,1.9f,ink);
         } else {
             wchar_t label[96]; GetWindowTextW(item.hwndItem,label,std::size(label));
-            render.text(label,0,0,w,h,i==Language?13:15,primary?0xFFFFFF:!on?0x93A8AE:i==Language?teal:ink,true,true);
+            float size=i==Language?14:english?16:18;
+            render.text(label,0,0,w,h,size,primary?0xFFFFFF:!on?0x93A8AE:i==Language?teal:ink,false,true);
         }
         render.end();
     }
