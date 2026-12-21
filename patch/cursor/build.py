@@ -37,7 +37,8 @@ def prepare():
                 if revised.count(old.encode()) != 1:
                     raise ValueError(f"SDL 源码不匹配，未找到唯一的 {old}")
                 revised = revised.replace(old.encode(), new.encode())
-            if path.read_bytes() != revised:
+            # Ninja does not track the font and license referenced by the resource script.
+            if path.suffix == ".rc" or path.read_bytes() != revised:
                 path.write_bytes(revised)
 
         edit("video/windows/SDL_windowsopengl.c",
@@ -63,14 +64,15 @@ def prepare():
              ('        return WIN_SetError("SwapBuffers()");\n    }',
               '        return WIN_SetError("SwapBuffers()");\n    }\n    Eufloria_ApplyDisplay(window);'))
         edit("file/SDL_rwops.c", ("#elif defined(__WIN32__)\n    rwops = SDL_AllocRW();", """#elif defined(__WIN32__)
-    /* Eufloria HD: prefer the matching English tutorial art when available. */
+    /* Read translated art without changing the game's resource names. */
     {
         extern int Eufloria_English;
         const char *name = SDL_strrchr(file, '/');
         const char *back = SDL_strrchr(file, '\\\\');
         if (back && (!name || back > name)) name = back;
-        if (Eufloria_English && name && mode[0] == 'r' && !SDL_strncasecmp(name+1, "Mouse_", 6) &&
-            name-file >= 9 && !SDL_strncasecmp(name-9, "Tutorials", 9)) {
+        if (Eufloria_English && name && mode[0] == 'r' &&
+            ((!SDL_strncasecmp(name+1, "Mouse_", 6) && name-file >= 9 && !SDL_strncasecmp(name-9, "Tutorials", 9)) ||
+             !SDL_strcasecmp(name+1, "hud_button_ok.png") || !SDL_strcasecmp(name+1, "hud_button_sendall.png"))) {
             char path[1024];
             if (SDL_strlen(file) + 4 <= sizeof(path)) {
                 SDL_snprintf(path, sizeof(path), "%.*sEN_%s", (int)(name-file+1), file, name+1);
@@ -105,7 +107,11 @@ static SDL_INLINE HCURSOR Eufloria_ClientCursor(SDL_Window *window)
         # Windows dialog callbacks use stdcall on x86.
         edit("video/windows/SDL_windowsmessagebox.c",
              ("static INT_PTR MessageBoxDialogProc(", "static INT_PTR CALLBACK MessageBoxDialogProc("))
-        edit("main/windows/version.rc", ('"FileDescription", "SDL\\0"',
+        edit("main/windows/version.rc",
+             ('#include "winresrc.h"', f'''#include "winresrc.h"
+106 RCDATA "{(WORK / 'menu.ttf').as_posix()}"
+107 RCDATA "{(HERE.parent / 'NotoSansSC-OFL.txt').as_posix()}"'''),
+             ('"FileDescription", "SDL\\0"',
              '"FileDescription", "SDL 2.0.12 - Eufloria HD cursor and MSAA mod\\0"'))
     for name in ("eufloria_cursor.h", "orders.h", "options.h"):
         shutil.copyfile(HERE / name, SRC / "src/video/windows" / name)

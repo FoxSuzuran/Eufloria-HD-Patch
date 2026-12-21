@@ -11,7 +11,7 @@ if (-not (Get-Command x86_64-w64-mingw32-clang++ -ErrorAction SilentlyContinue))
 }
 Push-Location -LiteralPath $project
 try {
-    foreach ($script in 'test_translations.py','cursor/build.py','superres.py','resources.py') {
+    foreach ($script in 'test_translations.py','subset_font.py','cursor/build.py','superres.py','resources.py') {
         & $Python (Join-Path $PSScriptRoot $script)
         if ($LASTEXITCODE) { throw "Failed to run $script" }
     }

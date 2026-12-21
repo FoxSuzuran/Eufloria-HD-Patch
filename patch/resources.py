@@ -109,11 +109,14 @@ END''']
     table = '\n'.join(lines).encode()
     (OUT/'text.tsv').write_bytes(table)
     resource(104, OUT/'text.tsv')
+    resource(105, WORK/'game.ttf')
+    resource(106, WORK/'menu.ttf')
+    resource(107, ROOT/'NotoSansSC-OFL.txt')
     header.append('inline constexpr wchar_t punctuation[] = L"' + ''.join(map(chr, PUNCTUATION)) + '";')
     header.append('struct Icon { const wchar_t *name; int id; };\ninline constexpr Icon icons[] = {')
     for i, name in enumerate(HUD + ['attributes', 'pan', 'zoom'], 201):
         if name in ('ok', 'sendall', 'help', 'send1', 'x1', 'doublespeed'):
-            i = 0  # Render text with the player's own fonts.
+            i = 0  # Render labels at the final resolution.
         else:
             file = OUT / f'{name}.png'
             symbol(name, 256).save(file)
@@ -144,6 +147,8 @@ END''']
         'game': [ROOT/'hd_graphics.py', manifest, WORK/'sdl-build/SDL2.dll'],
     }.items():
         stamp = sha256()
+        if group != 'game':
+            stamp.update((WORK/'game.ttf').read_bytes())
         for path in inputs:
             # Git line-ending preferences must not invalidate installed artwork.
             stamp.update(path.read_bytes() if path.suffix in ('.bin', '.dll') else path.read_text('utf8').encode())

@@ -17,7 +17,12 @@ enum { NO_MENU, MAIN_MENU, PAUSE_MENU };
 static void init_options(void)
 {
     DWORD length = GetModuleFileNameW(NULL, settings, MAX_PATH);
+    HMODULE sdl = GetModuleHandleW(L"SDL2.dll");
+    HRSRC font = FindResourceW(sdl, MAKEINTRESOURCEW(106), MAKEINTRESOURCEW(10));
+    DWORD count;
     int mode;
+    if (font) AddFontMemResourceEx(LockResource(LoadResource(sdl, font)), SizeofResource(sdl, font), NULL, &count);
+    Eufloria_English = PRIMARYLANGID(GetUserDefaultUILanguage()) != LANG_CHINESE;
     Eufloria_InitOrders();
     if (!length || length >= MAX_PATH) { settings[0] = 0; return; }
     while (length && settings[length-1] != L'\\') --length;
@@ -27,7 +32,7 @@ static void init_options(void)
     Eufloria_CursorMode = mode >= 0 && mode <= 2 ? mode : 0;
     quick_send = GetPrivateProfileIntW(L"Patch", L"QuickSend", 1, settings) == 1;
     box_select = GetPrivateProfileIntW(L"Patch", L"BoxSelect", 1, settings) == 1;
-    Eufloria_English = GetPrivateProfileIntW(L"Patch", L"English", 0, settings) == 1;
+    Eufloria_English = GetPrivateProfileIntW(L"Patch", L"English", Eufloria_English, settings) == 1;
     mode = GetPrivateProfileIntW(L"Patch", L"Quality", 0, settings);
     startup_quality = quality = mode >= 0 && mode <= 2 ? mode : 0;
 }
@@ -443,7 +448,7 @@ static void paint_menu(Menu m)
         HGDIOBJ old, old_font;
         HFONT title, body, note;
         const WCHAR *caption = LOCAL("Mod 选项", "Mod Options");
-        const WCHAR *face = panel ? L"Microsoft YaHei UI" : LOCAL("Noto Sans SC", "Segoe UI Semilight");
+        const WCHAR *face = Eufloria_English ? (panel ? L"Segoe UI" : L"Segoe UI Semilight") : L"Eufloria SC";
         int font_size = panel ? (int)(26*scale) : (int)(m.height*(Eufloria_English ? 0.59f : 0.54f)+0.5f);
         int i, radius = SDL_max(4,m.height/5);
         Uint32 tint;
@@ -463,9 +468,9 @@ static void paint_menu(Menu m)
         SelectObject(dc, GetStockObject(DC_BRUSH));
         SetDCBrushColor(dc, panel ? RGB(63,89,116) : (active ? RGB(236,255,252) : RGB(214,251,246)));
         RoundRect(dc,pad,pad,width-pad+1,height-pad+1,radius,radius);
-        title = CreateFontW(-(int)(34*scale),0,0,0,500,0,0,0,DEFAULT_CHARSET,0,0,ANTIALIASED_QUALITY,0,L"Microsoft YaHei UI");
+        title = CreateFontW(-(int)(34*scale),0,0,0,500,0,0,0,DEFAULT_CHARSET,0,0,ANTIALIASED_QUALITY,0,face);
         body = CreateFontW(-font_size,0,0,0,panel ? 400 : 385,0,0,0,DEFAULT_CHARSET,0,0,ANTIALIASED_QUALITY,0,face);
-        note = CreateFontW(-(int)(18*scale),0,0,0,400,0,0,0,DEFAULT_CHARSET,0,0,ANTIALIASED_QUALITY,0,L"Microsoft YaHei UI");
+        note = CreateFontW(-(int)(18*scale),0,0,0,400,0,0,0,DEFAULT_CHARSET,0,0,ANTIALIASED_QUALITY,0,face);
         old_font = SelectObject(dc, panel ? title : body);
         SetTextColor(dc, panel ? RGB(255,255,255) : (m.kind == MAIN_MENU ? RGB(24,65,75) : RGB(12,47,56)));
         SetTextAlign(dc, TA_CENTER | TA_BASELINE);
@@ -484,6 +489,8 @@ static void paint_menu(Menu m)
             values[QUICK] = quick_send ? LOCAL("开启","On") : LOCAL("关闭","Off");
             values[BOX] = box_select ? LOCAL("开启","On") : LOCAL("关闭","Off");
             values[BACK] = L"";
+            if (row == LANGUAGE && m.kind == PAUSE_MENU)
+                help = LOCAL("文字立即切换，按钮图标在下次载入关卡时更新。","Text changes now. Button icons update on level load.");
             if (display_error && (row == DISPLAY_MODE || row == RESOLUTION))
                 help = LOCAL("切换失败，请选择其他尺寸。","Could not change the display. Try another size.");
             if (quality != startup_quality && row == BACK)

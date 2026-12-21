@@ -26,6 +26,7 @@ def package():
          WORK / 'SDL2-2.0.12/COPYING.txt'),
         ('Real-ESRGAN / realesr-animevideov3', ROOT / 'Real-ESRGAN-LICENSE.txt'),
         ('ncnn 20250503', WORK / 'ncnn-20250503/LICENSE.txt'),
+        ('Noto Sans SC (game and menu subsets)', ROOT / 'NotoSansSC-OFL.txt'),
         ('Portions of this software are copyright © 2025 The FreeType Project (www.freetype.org). All rights reserved.',
          WORK / 'freetype-VER-2-14-1/docs/FTL.TXT'),
         ('LLVM-MinGW runtime', toolchain / 'LICENSE.TXT'),

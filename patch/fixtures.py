@@ -13,6 +13,7 @@ BACKUP = "EufloriaHD.Patch.backup"
 STATUS = "EufloriaHD.Patch.txt"
 SDL = Path("SDL2.dll")
 ENGLISH = [Path(f"res/Tutorials/EN_Mouse_{name}.png") for name in LABELED]
+ENGLISH_HUD = [Path(f"res/Hud/EN_hud_button_{name}.png") for name in ("ok", "sendall")]
 
 
 def find_game():

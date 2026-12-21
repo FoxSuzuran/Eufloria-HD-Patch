@@ -162,11 +162,12 @@ Image upscale(Image& input,float strength) {
     return image;
 }
 
-Image symbol(Fonts& fonts,wstring_view name) {
+Image symbol(Fonts& fonts,wstring_view name,bool en) {
     for(auto& icon:icons) if(icon.name==name && icon.id) return Image::embedded(icon.id);
-    const bool cn=name==L"ok" || name==L"sendall";
+    const bool cn=!en && (name==L"ok" || name==L"sendall");
     auto face=cn?fonts.zh:fonts.bold;
-    auto text=name==L"ok"?L"确定":name==L"sendall"?L"全部":name==L"help"?L"?":name==L"send1"?L"1":name==L"x1"?L"×1":L">>";
+    auto text=name==L"ok"?(en?L"OK":L"确定"):name==L"sendall"?(en?L"All":L"全部"):
+              name==L"help"?L"?":name==L"send1"?L"1":name==L"x1"?L"×1":L">>";
     int size=4*(cn?21:name==L"help"?43:name==L"send1"?30:name==L"x1"?27:29);
     if(cn) fonts.weight(540);
     Image img(256,256,{255,255,255,0});
@@ -180,8 +181,9 @@ void makeInterface(const Path& src,const Path& dest,Progress& p) {
     Fonts fonts;
     for(int i=0;i<hudCount;i++) {
         p.poll();
-        symbol(fonts,icons[i].name).save(dest/hud(i));
+        symbol(fonts,icons[i].name).save(dest/hud(icons[i].name));
     }
+    for(auto name:hudLabels) symbol(fonts,name,true).save(dest/hud(name,true));
     for(auto name:masks) {
         Image mask=Image::load(src/name).resize(1024,1024);
         for(auto& px:mask.pixels) px.r=px.g=px.b=255;

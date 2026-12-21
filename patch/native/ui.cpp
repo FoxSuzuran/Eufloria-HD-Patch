@@ -1,6 +1,6 @@
 #include "patch.hpp"
 #include <d2d1.h>
-#include <dwrite.h>
+#include <dwrite_3.h>
 #include <commctrl.h>
 #include <shobjidl.h>
 #include <shellapi.h>
@@ -23,11 +23,30 @@ constexpr Box bounds[]={{43,156,362,24},{445,18,83,30},{426,147,102,42},
 struct Canvas {
     ComPtr<ID2D1Factory> factory;
     ComPtr<IDWriteFactory> type;
+    ComPtr<IDWriteInMemoryFontFileLoader> loader;
+    ComPtr<IDWriteFontCollection1> chinese;
     ComPtr<ID2D1DCRenderTarget> dc;
     ComPtr<ID2D1SolidColorBrush> brush;
     void init() {
         check(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED,factory.GetAddressOf()));
         check(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,__uuidof(IDWriteFactory),reinterpret_cast<IUnknown**>(type.GetAddressOf())));
+        ComPtr<IDWriteFactory5> fonts;
+        if(FAILED(type.As(&fonts))) return;
+        ComPtr<IDWriteFontSetBuilder1> builder;
+        ComPtr<IDWriteFontFile> file;
+        ComPtr<IDWriteFontSet> set;
+        auto bytes=resource(106);
+        check(fonts->CreateInMemoryFontFileLoader(&loader));
+        check(fonts->RegisterFontFileLoader(loader.Get()));
+        check(loader->CreateInMemoryFontFileReference(fonts.Get(),bytes.data(),UINT32(bytes.size()),nullptr,&file));
+        check(fonts->CreateFontSetBuilder(&builder));
+        check(builder->AddFontFile(file.Get()));
+        check(builder->CreateFontSet(&set));
+        check(fonts->CreateFontCollectionFromFontSet(set.Get(),&chinese));
+    }
+    ~Canvas() {
+        chinese.Reset();
+        if(loader) type->UnregisterFontFileLoader(loader.Get());
     }
     void begin(HDC h,RECT rect,int dpi,int bg) {
         if(!dc) {
@@ -57,7 +76,9 @@ struct Canvas {
     }
     void text(wstring_view s,float x,float y,float w,float h,float px,int rgb,bool bold=false,bool center=false) {
         ComPtr<IDWriteTextFormat> format;
-        check(type->CreateTextFormat(english?L"Segoe UI":L"Microsoft YaHei UI",nullptr,
+        bool zh=std::any_of(s.begin(),s.end(),[](wchar_t c){return c>=0x3400 && c<=0x9fff;});
+        auto face=zh?(chinese?L"Eufloria SC":L"Microsoft YaHei UI"):L"Segoe UI";
+        check(type->CreateTextFormat(face,zh?chinese.Get():nullptr,
             bold?DWRITE_FONT_WEIGHT_SEMI_BOLD:DWRITE_FONT_WEIGHT_NORMAL,DWRITE_FONT_STYLE_NORMAL,DWRITE_FONT_STRETCH_NORMAL,
             px,english?L"en-US":L"zh-CN",&format));
         format->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);

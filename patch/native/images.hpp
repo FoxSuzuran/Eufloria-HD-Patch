@@ -28,14 +28,17 @@ struct Fonts {
     void draw(Image& img,FT_Face face,wstring_view text,int size,int x,int baseline,int rgb=0xffffff);
 };
 Image upscale(Image& input, float strength);
-Image symbol(Fonts& fonts, wstring_view name);
+Image symbol(Fonts& fonts, wstring_view name, bool en=false);
 void makeFont(const Path& src,const Path& dest,Progress& p);
 void makeArt(const Path& src,const Path& dest,Progress& p);
 void makeInterface(const Path& src,const Path& dest,Progress& p);
 inline wstring tutorial(wstring_view name,bool en=false) {
     return wstring(en? L"Tutorials/EN_Mouse_": L"Tutorials/Mouse_") + wstring(name) + L".png";
 }
-inline wstring hud(int i) { return wstring(L"Hud/hud_button_")+icons[i].name+L".png"; }
+inline constexpr wstring_view hudLabels[]={L"ok",L"sendall"};
+inline wstring hud(wstring_view name,bool en=false) {
+    return wstring(en?L"Hud/EN_hud_button_":L"Hud/hud_button_")+wstring(name)+L".png";
+}
 inline bool hasLabels(wstring_view name) {
     return std::any_of(std::begin(labels),std::end(labels),[&](auto& l){return l.name==name;});
 }

@@ -12,7 +12,8 @@ Fonts::Fonts() {
                 wstring(tr(L"请安装所需的 Windows 字体 · ",L"Install the required Windows font · "))+file);
     };
     try {
-        load(zh,fs::exists(dir/L"NotoSansSC-VF.ttf")?L"NotoSansSC-VF.ttf":L"msyh.ttc");
+        auto font=resource(105);
+        require(!FT_New_Memory_Face(lib,font.data(),FT_Long(font.size()),0,&zh),L"Noto Sans SC");
         load(latin,L"segoeuisl.ttf");
         load(normal,L"segoeui.ttf");
         load(bold,L"segoeuib.ttf");
@@ -20,10 +21,8 @@ Fonts::Fonts() {
 }
 Fonts::~Fonts() { FT_Done_FreeType(lib); }
 void Fonts::weight(int value) {
-    if(FT_HAS_MULTIPLE_MASTERS(zh)) {
-        FT_Fixed coord=value<<16;
-        require(!FT_Set_Var_Design_Coordinates(zh,1,&coord),L"Noto Sans SC");
-    }
+    FT_Fixed coord=value<<16;
+    require(!FT_Set_Var_Design_Coordinates(zh,1,&coord),L"Noto Sans SC");
 }
 int Fonts::measure(FT_Face face,wstring_view text,int size) {
     require(!FT_Set_Pixel_Sizes(face,0,size),L"Font size");
@@ -59,7 +58,7 @@ static_assert(sizeof(Glyph)==20);
 static const std::map<int,wstring> inlineIcons={
     {57345,L"beacontree"},{57346,L"cross"},{57347,L"ok"},{57353,L"send"},
     {57354,L"terraform"},{57355,L"attributes"},{57374,L"help"},{57375,L"pan"},
-    {57376,L"pause"},{57381,L"skip"},{57382,L"zoom"}
+    {57376,L"pause"},{57381,L"skip"},{57382,L"zoom"},{57383,L"ok"}
 };
 static Image makeIcon(Fonts& fonts,Image& atlas,const Glyph& g) {
     if(!inlineIcons.contains(g.code) && (g.code<57357 || g.code>57360)) {
@@ -78,7 +77,7 @@ static Image makeIcon(Fonts& fonts,Image& atlas,const Glyph& g) {
         auto s=to_wstring(g.code-57356);
         fonts.draw(tile,fonts.bold,s,64,120-fonts.measure(fonts.bold,s,64)/2,139);
     } else {
-        auto badge=symbol(fonts,inlineIcons.at(g.code)).resize(144,144);
+        auto badge=symbol(fonts,inlineIcons.at(g.code),g.code==57347).resize(144,144);
         for(int y=0;y<144;y++) for(int x=0;x<144;x++) {
             auto& bg=tile.at(x+48,y+48);
             auto fg=badge.at(x,y);
@@ -124,6 +123,9 @@ static std::set<int> languageTable(const Path& src,const Path& dest) {
         wstring spaced;
         for(auto c:original) { if(c==L' ') spaced+=L'\u2005'; spaced+=c; }
         require(marks(wide(chinese))==marks(spaced),error);
+        // Both languages use one atlas. Keep the original OK glyph in English.
+        for(auto i=chinese.find("{u57347}");i!=string::npos;i=chinese.find("{u57347}",i+8))
+            chinese.replace(i,8,"{u57383}");
         if(key=="Previous") out+="\r\nPrev^"+chinese+"^"+line.substr(sep+1);
         out+="\r\n"+key+"^"+chinese+"^"+utf8(spaced);
         count++;
@@ -156,6 +158,8 @@ void makeFont(const Path& src,const Path& dest,Progress& p) {
         codes.insert(g.code); glyphs.emplace(g.code,g);
     }
     require(glyphs.size()==151,error);
+    glyphs.emplace(57383,glyphs.at(57347));
+    codes.insert(57383);
     Image atlas(8192,4096,{255,255,255,0});
     Fonts fonts;
     fonts.weight(385);

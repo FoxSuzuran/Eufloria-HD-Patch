@@ -149,7 +149,7 @@ struct Assets {
     Files ui={L"res/EufloriaTitle.png"},art,extra,core={exeName,L"SDL2.dll"};
     Files original,all;
     Assets() {
-        for(int i=0;i<hudCount;i++) ui.push_back(Path(L"res")/hud(i));
+        for(int i=0;i<hudCount;i++) ui.push_back(Path(L"res")/hud(icons[i].name));
         for(auto name:tutorials) {
             art.push_back(Path(L"res")/tutorial(name));
             if(hasLabels(name)) extra.push_back(Path(L"res")/tutorial(name,true));
@@ -157,6 +157,11 @@ struct Assets {
         for(auto name:illustrations) art.push_back(Path(L"res")/name);
         for(auto name:masks) ui.push_back(Path(L"res")/name);
         for(auto* list:{&text,&ui,&art,&core}) original.insert(original.end(),list->begin(),list->end());
+        art.insert(art.end(),extra.begin(),extra.end());
+        for(auto name:hudLabels) {
+            extra.push_back(Path(L"res")/hud(name,true));
+            ui.push_back(extra.back());
+        }
         all=original;
         all.insert(all.end(),extra.begin(),extra.end()); all.emplace_back(statusName);
     }
@@ -265,9 +270,8 @@ wstring apply(Path game,Mode mode,Progress& p) {
         if(build && !restore) add(names);
         return build;
     };
-    auto artwork=files.art; artwork.insert(artwork.end(),files.extra.begin(),files.extra.end());
     bool core=need("game",gameRevision,files.core),text=need("text",textRevision,files.text),
-         ui=need("ui",uiRevision,files.ui),art=need("art",artRevision,artwork);
+         ui=need("ui",uiRevision,files.ui),art=need("art",artRevision,files.art);
     if(restore) {
         add(originals);
         for(auto& f:files.extra) if(fs::exists(game/f)) targets.push_back(f);

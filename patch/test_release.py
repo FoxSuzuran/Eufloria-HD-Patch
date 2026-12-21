@@ -13,7 +13,7 @@ from PIL import Image
 
 from build_font import NAME, RECORD, blocks
 from artwork import ILLUSTRATIONS, PAD_MASKS
-from fixtures import BACKUP, ENGLISH, EXE, SDL, STATUS, copy_files, find_game, managed
+from fixtures import BACKUP, ENGLISH, ENGLISH_HUD, EXE, SDL, STATUS, copy_files, find_game, managed
 from prepare_text import MARKS, ROOT, translations, validate
 
 
@@ -37,18 +37,19 @@ def check_resources(game, scale):
     for code, x, y, w, h, *_ in records.values():
         assert x+w <= 2048 and y+h <= 1024, code
     for key, value in text.items():
-        validate(key, original[key], value)
+        validate(key, original[key], value.replace("{u57383}", "{u57347}"))
+        assert value.count("{u57383}") == original[key].count("{u57347}"), key
         assert all(ord(c) in records and ord(c) < 0xe000 for c in MARKS.sub("", value + original[key])), key
         for icon in re.findall(r"\{u(\d+)\}", value):
             assert records[int(icon)][7] == 40, key
-    for name in managed(game) + ENGLISH:
+    for name in managed(game) + ENGLISH + ENGLISH_HUD:
         if name.suffix == ".png" and name.parent.name in ("Hud", "Tutorials"):
             size = 64 if name.parent.name == "Hud" else 512
             if name.relative_to("res").as_posix() in PAD_MASKS:
                 size = 256
             with Image.open(game / name) as img:
                 assert img.size == (size*scale, size*scale), name
-    for name in ENGLISH:
+    for name in ENGLISH + ENGLISH_HUD:
         assert (game / name).read_bytes() != (game / name.with_name(name.name[3:])).read_bytes()
     for name in ILLUSTRATIONS:
         with Image.open(res / name) as image, Image.open(game / BACKUP / "res" / name) as original:
@@ -122,7 +123,7 @@ def test_package():
         check_resources(game, 4)
         status = game / STATUS
         assert status.read_text("utf8").startswith(f"Patch {VERSION}\n")
-        unchanged = {f:(game/f).stat().st_mtime_ns for f in files + ENGLISH}
+        unchanged = {f:(game/f).stat().st_mtime_ns for f in files + ENGLISH + ENGLISH_HUD}
         # A locked late target should roll earlier moves back, including their timestamps.
         with (game / SDL).open("rb"):
             run(game, "restore", False)
@@ -134,10 +135,11 @@ def test_package():
         status.write_text(status.read_text("utf8").replace("@ui ","@ui old-"), "utf8")
         run(game, "install")
         assert (game / "res/Hud/hud_button_ok.png").stat().st_mtime_ns != unchanged[Path("res/Hud/hud_button_ok.png")]
+        assert all((game/f).stat().st_mtime_ns != unchanged[f] for f in ENGLISH_HUD)
         assert all((game/f).stat().st_mtime_ns == unchanged[f] for f in ENGLISH)
         run(game, "restore")
         assert extra.read_bytes() == b"unrelated" and prefs.read_bytes() == saved
-        assert not status.exists() and not any((game / name).exists() for name in ENGLISH)
+        assert not status.exists() and not any((game / name).exists() for name in ENGLISH + ENGLISH_HUD)
         for name in files:
             assert (game / name).read_bytes() == (source / name).read_bytes(), name
         print(f"Restored all {len(files)} original files. Extra file and preferences unchanged.")

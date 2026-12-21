@@ -44,6 +44,9 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
     }
 }
 void selfTest() {
+    Fonts fonts;
+    fonts.weight(385);
+    require(FT_Get_Char_Index(fonts.zh,L'树') && resource(106).size()>0,L"Font test failed");
     Image input=Image::embedded(201).resize(16,16);
     auto art=upscale(input,.65f);
     require(art.w==64 && art.h==64 && data(101).starts_with("MZ") && data(104).find("Dummy\tDummy")!=string::npos,L"Resource test failed");
